@@ -132,3 +132,5 @@ hej = sp.minimize(
 )
 
 print(hej.x)
+
+
