@@ -111,6 +111,12 @@ def DD(d):
     return dd
 
 
+<<<<<<< HEAD
 hej = sp.minimize(DD, x0=5, method="Nelder-Mead")
 
 print(hej.x)
+=======
+print(hej.x)
+
+
+>>>>>>> bac70d8ea74cd18f4382bc0e075b2b0cd2e20d5a

@@ -15,3 +15,12 @@ dd1 = pd.pivot(DD, index="date", columns="symbol", values="close")
 print(dd1.isna().count())
 
 dd1.dropna()
+
+test = 1
+
+for i in np.linspace(1,10):
+    print(i)
+    test += 2+i
+    print(test)
+
+print(test)
