@@ -3,9 +3,11 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import tidyfinance as td
 
+aktier = ["^IXIC", "^GSPC"]
+
 DD = td.download_data(
     domain="stock_prices",
-    symbols="^IXIC",
+    symbols=aktier,
     start_date="2015-01-01",
     end_date="2025-01-01",
 )
@@ -16,71 +18,33 @@ DD = pd.DataFrame(DD, columns=name)
 
 DD = pd.pivot(DD, index="date", columns="symbol", values="close").astype("float")
 
+DD_log = np.log(DD.values)
 
-DD["return"] = DD["^IXIC"].diff()
+DD_log = pd.DataFrame(DD_log, columns=(["SP500", "Nvidia"]), index=DD.index)
 
-DD = DD.sort_index()
 
-DD["log"] = np.log(DD["^IXIC"])
-DD["return_log"] = DD["log"].diff()
+means = [np.mean(DD_log["Nvidia"]), np.mean(DD_log["SP500"])]
 
-returns = DD["return"].dropna().tail(500)
+Co = np.cov(DD_log.T)
 
-# Annualiserede parametre
-sigma = returns.std() * np.sqrt(252)
-mean = returns.mean() * 252 + 0.5 * sigma**2
+X_hat = DD_log["Nvidia"] - means[0]
 
-# Simulation
-N = 252
-T = 1
+Y_hat = DD_log["SP500"] - means[1]
 
-delta_T = T / N
+hat = np.array([X_hat, Y_hat])
 
-S = [DD["log"].iloc[-1]]
+Co_egen = (1 / (len(DD_log) - 1)) * (hat @ hat.T)
 
-for i in range(1000):
-    epsilon = np.random.normal(0, 1)
+Corr = DD_log.corr()
 
-    dW = np.sqrt(delta_T) * epsilon
+plt.figure(figsize=(8, 6))
 
-    new = S[-1] + (mean - 0.5 * sigma**2) * delta_T + sigma * dW
+plt.imshow(Corr, cmap="RdBu_r", vmin=-1, vmax=1)
 
-    S.append(new)
+plt.colorbar(label="Correlation")
 
-samlet = np.concatenate((DD["log"].values, S[1:]))
+plt.xticks(range(len(Corr)), Corr.columns)
+plt.yticks(range(len(Corr)), Corr.columns)
 
-plt.close()
-plt.figure(figsize=(14, 7))
-plt.plot(samlet)
-plt.axvline(len(DD) - 1, color="red", linestyle="--")
-plt.grid()
+plt.title("Correlation Matrix")
 plt.show()
-
-
-# %% hist non-log
-
-plt.close()
-
-plt.figure(figsize=(14, 7))
-
-plt.hist(DD["return"], 100)
-
-plt.legend(DD)
-
-plt.show()
-
-plt.grid()
-
-# %%
-
-plt.close()
-
-plt.figure(figsize=(14, 7))
-
-plt.hist(DD["return_log"], 100)
-
-plt.legend(DD)
-
-plt.show()
-
-plt.grid()
