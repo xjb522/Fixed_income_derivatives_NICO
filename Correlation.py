@@ -16,7 +16,11 @@ DD = td.download_data(
 
 DD = pd.DataFrame(DD, columns=DD.columns)
 
-DD = DD.pivot(index="date", on="symbol", values="close").astype(float).sort_index()
+DD = (
+    DD.pivot(index="date", columns="symbol", values="close")
+    .astype("float")
+    .sort_index()
+)
 
 DD = DD.rename(columns={"^GSPC": "SP500", "^IXIC": "Nasdaq"})
 

@@ -20,8 +20,11 @@ DD = pd.pivot(DD, index="date", columns="symbol", values="close").astype("float"
 
 DD_log = np.log(DD.values)
 
-DD_log = pd.DataFrame(DD_log, columns=(["SP500", "Nvidia"]), index=DD.index)
+DD_log = pd.DataFrame(DD_log, columns=(["SP500", "Nvidia"]), index=DD.index).iloc[
+    -100:-1
+]
 
+DD_cov = DD_log.cov()
 
 means = [np.mean(DD_log["Nvidia"]), np.mean(DD_log["SP500"])]
 
@@ -39,7 +42,7 @@ Corr = DD_log.corr()
 
 plt.figure(figsize=(8, 6))
 
-plt.imshow(Corr, cmap="RdBu_r", vmin=-1, vmax=1)
+plt.imshow(Co, cmap="RdBu_r", vmin=-1, vmax=1)
 
 plt.colorbar(label="Correlation")
 
